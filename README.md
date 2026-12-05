@@ -9,5 +9,8 @@
 ```bash
 make db
 make check
+```
 Если make не установлен, дамп можно развернуть напрямую через psql:
+```
 psql -U postgres -v ON_ERROR_STOP=1 -f d.petrov.sql postgres
+```

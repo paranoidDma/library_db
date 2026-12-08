@@ -24,7 +24,7 @@ DROP DATABASE IF EXISTS "d.petrov";
 -- Name: d.petrov; Type: DATABASE; Schema: -; Owner: -
 --
 
-CREATE DATABASE "d.petrov" WITH TEMPLATE = template0 ENCODING = 'UTF8' LOCALE_PROVIDER = libc LOCALE = 'Russian_Russia.1251';
+CREATE DATABASE "d.petrov" WITH TEMPLATE = template0 ENCODING = 'UTF8' LOCALE_PROVIDER = libc;
 
 
 \unrestrict LDsRoL36hJQgpBFlkxwKqhGZbUFKj9RAxBrFHVlnkGL3rgtOhf9aqbnATvahf3R

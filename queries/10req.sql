@@ -1,46 +1,42 @@
 --3. Сложные запросы
--- 10)По состоянию на 1 декабря 12:00+03 определить текущую доступность библиотеки: 
--- для каждой книги вывести её название, автора, общее число экземпляров в библиотеке, 
--- количество экземпляров на руках у читателей на указанный момент, 
--- количество доступных в библиотеке экземпляров, а также дату и ФИО читателя
--- последней оформленной выдачи этой. 
--- Отсортировать по возрастанию числа доступных экземпляров и по названию книги
+-- 10) Оценить нагрузку сотрудников библиотеки за всё время:
+-- вывести ФИО, должность, число оформленных выдач, сколько из них сейчас на руках,
+-- количество продлений срока по этим выдачам и долю сотрудника в общих выдачах.
+-- Отсортировать по убыванию числа оформленных выдач.
 
-SELECT
-    b.book_id,
-    b.title,
-    b.author_name,
-    b.total_copies,
-    COUNT(active_l.loan_id) AS copies_on_loan,
-    (b.total_copies - COUNT(active_l.loan_id)) AS available_copies,
-    last_loan.issued_at AS last_issued_at,
-    last_loan.reader_name AS last_reader_name
-FROM public.book AS b
-LEFT JOIN public.loan AS active_l ON active_l.book_id = b.book_id
-   AND active_l.issued_at <= TIMESTAMPTZ '2026-12-01 12:00:00+03'
-   AND (
-       active_l.returned_at IS NULL
-       OR active_l.returned_at > TIMESTAMPTZ '2026-12-01 12:00:00+03')
-LEFT JOIN LATERAL (
+WITH employee_stats AS (
     SELECT
-        l.issued_at,
-        r.full_name AS reader_name
-    FROM public.loan AS l
-    JOIN public.reader AS r ON r.reader_id = l.reader_id
-    WHERE l.book_id = b.book_id
-    ORDER BY l.issued_at DESC, l.loan_id DESC
-    LIMIT 1
-) AS last_loan
-    ON true
-GROUP BY
-    b.book_id,
-    b.title,
-    b.author_name,
-    b.total_copies,
-    last_loan.issued_at,
-    last_loan.reader_name
+        e.employee_id,
+        e.full_name,
+        e.position_title,
+        COUNT(DISTINCT l.loan_id) AS loans_issued,
+        COUNT(DISTINCT l.loan_id) FILTER (
+            WHERE ld.returned_at IS NULL
+        ) AS active_loans,
+        COUNT(le.extension_id) AS extensions_count
+    FROM public.employee AS e
+    LEFT JOIN public.loan AS l
+        ON l.employee_id = e.employee_id
+    LEFT JOIN public.loan_details AS ld
+        ON ld.loan_id = l.loan_id
+    LEFT JOIN public.loan_extension AS le
+        ON le.loan_id = l.loan_id
+    GROUP BY
+        e.employee_id,
+        e.full_name,
+        e.position_title
+)
+SELECT
+    full_name,
+    position_title,
+    loans_issued,
+    active_loans,
+    extensions_count,
+    ROUND(100.0 * loans_issued / NULLIF(SUM(loans_issued) OVER (), 0),1)
+	AS share_of_all_loans_pct
+FROM employee_stats
 ORDER BY
-    available_copies ASC,
-    b.title ASC;
+    loans_issued DESC,
+    full_name ASC;
 
 

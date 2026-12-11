@@ -1,10 +1,9 @@
 --3. Сложные запросы
---9)Определить рейтинг востребованности книг внутри каждого жанра:
+-- 9)Определить рейтинг востребованности книг внутри каждого жанра:
 -- для каждой книги вывести её жанр, название, автора, количество выдач,
 -- ранг книги по популярности внутри своего жанра,
 -- суммарное число выдач по всему жанру и долю книги в выдачах своего жанра в процентах.
--- Отсортировать по жанру, рангу внутри жанра. 
-	
+-- Отсортировать по жанру, рангу внутри жанра.
 WITH book_stats AS (
     SELECT
         b.book_id,
@@ -27,7 +26,7 @@ SELECT
     author_name,
     loans_count,
     SUM(loans_count) OVER (PARTITION BY genre) AS genre_total_loans,
-    ROUND(100.0 * loans_count / NULLIF(SUM(loans_count) OVER (PARTITION BY genre), 0),1) AS genre_share_percent
+    ROUND(100.0 * loans_count / NULLIF(SUM(loans_count) OVER (PARTITION BY genre), 0), 1) AS genre_share_percent
 FROM book_stats
 ORDER BY
     genre ASC,

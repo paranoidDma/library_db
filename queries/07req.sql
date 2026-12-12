@@ -4,7 +4,7 @@
 -- по которым было оформлено не менее 3 выдач. Отсортировать по убыванию количества выдач
 SELECT
     b.genre,
-    COUNT(DISTINCT b.book_id) AS books,
+    COUNT(b.book_id) AS books,
     SUM(b.total_copies) AS total_copies_sum,
     COALESCE(SUM(lc.loans_per_book), 0) AS loans_count
 FROM public.book AS b
